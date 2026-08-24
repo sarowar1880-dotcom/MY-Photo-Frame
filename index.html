@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>ছবির ফ্রেম | Photo Frame</title>
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+		:root {
+			--ink: #1f2a25;
+			--muted: #6f7c72;
+			--paper: #f5f1e8;
+			--panel: #fffdf8;
+			--leaf: #2f5d4b;
+			--leaf-light: #e1eee5;
+			--coral: #db6f59;
+			--line: #d9dfd5;
+			--shadow: 0 24px 60px rgba(47, 69, 55, 0.13);
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			color: var(--ink);
+			background: var(--paper);
+			font-family: 'Hind Siliguri', sans-serif;
+		}
+		body::before {
+			content: '';
+			position: fixed;
+			inset: 0;
+			pointer-events: none;
+			opacity: .38;
+			background-image: radial-gradient(#c7d0c5 0.7px, transparent 0.7px);
+			background-size: 18px 18px;
+		}
+		.page { position: relative; max-width: 1180px; margin: auto; padding: 32px 24px 48px; }
+		header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; }
+		.brand { display: flex; gap: 12px; align-items: center; color: var(--leaf); font-weight: 700; font-size: 1.25rem; }
+		.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; background: var(--leaf); border-radius: 12px 12px 12px 3px; font-size: 1.3rem; }
+		.tag { color: var(--coral); font-size: .85rem; font-weight: 700; letter-spacing: .04em; }
+		.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 390px); gap: clamp(30px, 6vw, 84px); align-items: center; }
+		.intro { animation: rise .65s ease both; }
+		h1 { max-width: 600px; margin: 0 0 18px; font-family: 'Playfair Display', serif; font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1.04; letter-spacing: 0; }
+		h1 span { color: var(--leaf); }
+		.intro p { max-width: 480px; margin: 0 0 34px; color: var(--muted); font-size: 1.12rem; line-height: 1.7; }
+		.upload { display: inline-flex; align-items: center; gap: 11px; padding: 13px 19px; border: 1px solid var(--leaf); border-radius: 9px; color: #fff; background: var(--leaf); cursor: pointer; font-weight: 600; transition: transform .2s, background .2s; }
+		.upload:hover { background: #244b3c; transform: translateY(-2px); }
+		.upload input { display: none; }
+		.hint { margin: 12px 0 0 4px; color: var(--muted); font-size: .86rem; }
+		.editor { padding: 25px; border: 1px solid rgba(217, 223, 213, .9); border-radius: 18px; background: rgba(255, 253, 248, .88); box-shadow: var(--shadow); animation: rise .65s .12s ease both; }
+		.editor-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-weight: 700; }
+		.status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8rem; font-weight: 500; }
+		.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+		.canvas-wrap { overflow: hidden; display: grid; place-items: center; aspect-ratio: 1 / 1; border-radius: 10px; background: #e6e1d7; }
+		canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+		.controls { display: flex; gap: 9px; margin-top: 17px; }
+		.control { flex: 1; padding: 9px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; cursor: pointer; font: inherit; font-size: .9rem; transition: border-color .2s, background .2s; }
+		.control:hover, .control.active { border-color: var(--leaf); background: var(--leaf-light); }
+		.download { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 8px; color: #fff; background: var(--coral); cursor: pointer; font: inherit; font-weight: 700; transition: filter .2s, transform .2s; }
+		.download:hover { filter: brightness(.92); transform: translateY(-2px); }
+		.download:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+		footer { margin-top: 75px; color: var(--muted); font-size: .86rem; }
+		@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+		@media (max-width: 720px) {
+			.page { padding: 22px 18px 34px; }
+			header { margin-bottom: 42px; }
+			.tag { display: none; }
+			.workspace { grid-template-columns: 1fr; gap: 36px; }
+			h1 { font-size: clamp(2.6rem, 14vw, 4rem); }
+			.intro p { margin-bottom: 24px; }
+			footer { margin-top: 42px; }
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<header>
+			<div class="brand"><div class="brand-mark" aria-hidden="true">✦</div>ছবির ফ্রেম</div>
+			<div class="tag">আপনার মুহূর্ত, আপনার গল্প</div>
+		</header>
+
+		<section class="workspace">
+			<div class="intro">
+				<h1>স্মৃতিকে দিন<br><span>একটি সুন্দর ফ্রেম।</span></h1>
+				<p>আপনার পছন্দের ছবি বেছে নিন, একটি ফ্রেম নির্বাচন করুন, আর মুহূর্তটিকে সঙ্গে করে রাখুন।</p>
+				<label class="upload">
+					<span aria-hidden="true">＋</span> ছবি নির্বাচন করুন
+					<input type="file" id="photoInput" accept="image/*">
+				</label>
+				<div class="hint" id="fileHint">JPG, PNG অথবা WEBP · সর্বোচ্চ ১০ MB</div>
+			</div>
+
+			<div class="editor">
+				<div class="editor-title"><span>আপনার ফ্রেম</span><span class="status" id="status">ছবি যোগ করুন</span></div>
+				<div class="canvas-wrap"><canvas id="frameCanvas" width="700" height="700"></canvas></div>
+				<div class="controls" aria-label="ফ্রেমের ধরন">
+				<button class="control active" data-frame-index="0">Frame 1</button>
+<button class="control" data-frame-index="1">Frame 2</button>
+<button class="control" data-frame-index="2">Frame 3</button>
+<button class="control" data-frame-index="3">Frame 4</button>
+                    <button class="control" id="resetButton">↺ রিসেট</button>
+				</div>
+                
+                <div class="zoom-control">
+    <button class="control" id="zoomOut">−</button>
+    <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1">
+    <button class="control" id="zoomIn">+</button>
+</div>
+
+<div class="move-controls">
+    <button class="control" id="moveUp">↑</button>
+    <button class="control" id="moveLeft">←</button>
+    <button class="control" id="moveDown">↓</button>
+    <button class="control" id="moveRight">→</button>
+</div>
+				<button class="download" id="downloadButton" disabled>↓&nbsp; ছবি Download করুন</button>
+			</div>
+		</section>
+		<footer>আপনার ছবি আপনার ডিভাইসেই থাকে।</footer>
+	</main>
+
+	<script>
+		const input = document.getElementById('photoInput');
+		const canvas = document.getElementById('frameCanvas');
+		const context = canvas.getContext('2d');
+		const downloadButton = document.getElementById('downloadButton');
+		const status = document.getElementById('status');
+		const fileHint = document.getElementById('fileHint');
+		let image = null;
+		let frame = 'classic';
+        let zoom = 1;
+let test = 1;
+let offsetX = 0;
+let offsetY = 0;
+const moveAmount = 20;
+let isDragging = false;
+let startX = 0;
+let startY = 0;
+
+canvas.style.cursor = 'grab';
+canvas.style.touchAction = 'none';
+
+canvas.addEventListener('pointerdown', (event) => {
+    if (!image) return;
+
+    isDragging = true;
+
+    const rect = canvas.getBoundingClientRect();
+
+    startX = event.clientX - rect.left;
+    startY = event.clientY - rect.top;
+
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', (event) => {
+    if (!isDragging) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const currentX = event.clientX - rect.left;
+    const currentY = event.clientY - rect.top;
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    offsetX += (currentX - startX) * scaleX;
+    offsetY += (currentY - startY) * scaleY;
+
+    startX = currentX;
+    startY = currentY;
+
+    drawFrame();
+});
+
+canvas.addEventListener('pointerup', (event) => {
+    isDragging = false;
+
+    if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+    }
+
+    canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('pointercancel', () => {
+    isDragging = false;
+    canvas.style.cursor = 'grab';
+});
+canvas.addEventListener('pointermove', (event) => {
+    if (!isDragging) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const currentX = event.clientX - rect.left;
+    const currentY = event.clientY - rect.top;
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    offsetX += (currentX - startX) * scaleX;
+    offsetY += (currentY - startY) * scaleY;
+
+    startX = currentX;
+    startY = currentY;
+
+    drawFrame();
+});
+
+canvas.addEventListener('pointerup', (event) => {
+    isDragging = false;
+
+    if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+    }
+
+    canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('pointercancel', () => {
+    isDragging = false;
+    canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+
+    const dx = e.offsetX - startX;
+    const dy = e.offsetY - startY;
+
+    offsetX += dx * (canvas.width / canvas.clientWidth);
+    offsetY += dy * (canvas.height / canvas.clientHeight);
+
+    startX = e.offsetX;
+    startY = e.offsetY;
+
+    drawFrame();
+});
+
+canvas.addEventListener('mouseup', () => {
+    isDragging = false;
+    canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('mouseleave', () => {
+    isDragging = false;
+    canvas.style.cursor = 'grab';
+});
+const frameImages = [
+    new Image(),
+    new Image(),
+    new Image(),
+    new Image()
+];
+
+frameImages[0].src = 'frame/1.svg';
+frameImages[1].src = 'frame/2.svg';
+frameImages[2].src = 'frame/3.svg';
+frameImages[3].src = 'frame/4.svg';
+
+let selectedFrame = 0;
+
+frameImages.forEach(img => {
+    img.onload = () => drawFrame();
+});
+function drawFrame() {
+    const size = canvas.width;
+
+    context.clearRect(0, 0, size, size);
+
+    const padding = 54;
+    const box = size - padding * 2;
+
+    if (!image) {
+        context.fillStyle = '#f5f1e8';
+        context.fillRect(0, 0, size, size);
+
+        context.fillStyle = '#9da99e';
+        context.textAlign = 'center';
+        context.font = '600 25px Hind Siliguri, sans-serif';
+
+        context.fillText(
+            'আপনার ছবি এখানে দেখা যাবে',
+            size / 2,
+            size / 2
+        );
+
+        if (frameImages[selectedFrame].complete) {
+            context.drawImage(
+                frameImages[selectedFrame],
+                0,
+                0,
+                size,
+                size
+            );
+        }
+
+        return;
+    }
+
+    const baseScale = Math.max(
+        box / image.width,
+        box / image.height
+    );
+
+    const scale = baseScale * zoom;
+
+    const width = image.width * scale;
+    const height = image.height * scale;
+
+    context.save();
+
+    context.beginPath();
+    context.rect(padding, padding, box, box);
+    context.clip();
+
+    context.drawImage(
+        image,
+        padding + (box - width) / 2 + offsetX,
+        padding + (box - height) / 2 + offsetY,
+        width,
+        height
+    );
+
+    context.restore();
+
+    if (frameImages[selectedFrame].complete) {
+        context.drawImage(
+            frameImages[selectedFrame],
+            0,
+            0,
+            size,
+            size
+        );
+    }
+}
+		input.addEventListener('change', () => {
+			const file = input.files[0];
+			if (!file) return;
+			if (file.size > 10 * 1024 * 1024) {
+				fileHint.textContent = 'ছবিটি ১০ MB-এর চেয়ে ছোট হতে হবে';
+				input.value = '';
+				return;
+			}
+			const reader = new FileReader();
+			reader.onload = event => {
+				image = new Image();
+				image.onload = () => { drawFrame(); downloadButton.disabled = false; status.textContent = 'প্রস্তুত'; fileHint.textContent = file.name; };
+				image.src = event.target.result;
+			};
+			reader.readAsDataURL(file);
+		});
+document.querySelectorAll('[data-frame-index]').forEach(button => {
+    button.addEventListener('click', () => {
+
+        document.querySelectorAll('[data-frame-index]').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        button.classList.add('active');
+
+        selectedFrame = Number(button.dataset.frameIndex);
+
+        drawFrame();
+    });
+});
+
+		downloadButton.addEventListener('click', () => {
+			const link = document.createElement('a');
+			link.download = 'amar-photo-frame.png';
+			link.href = canvas.toDataURL('image/png');
+			link.click();
+		});
+document.getElementById('zoomSlider').addEventListener('input', (e) => {
+    zoom = Number(e.target.value);
+    drawFrame();
+});
+
+document.getElementById('zoomIn').addEventListener('click', () => {
+    zoom = Math.min(3, zoom + 0.1);
+    document.getElementById('zoomSlider').value = zoom;
+    drawFrame();
+});
+
+document.getElementById('zoomOut').addEventListener('click', () => {
+    zoom = Math.max(1, zoom - 0.1);
+    document.getElementById('zoomSlider').value = zoom;
+    drawFrame();
+});
+
+document.getElementById('moveUp').addEventListener('click', () => {
+    offsetY -= moveAmount;
+    drawFrame();
+});
+
+document.getElementById('moveDown').addEventListener('click', () => {
+    offsetY += moveAmount;
+    drawFrame();
+});
+
+document.getElementById('moveLeft').addEventListener('click', () => {
+    offsetX -= moveAmount;
+    drawFrame();
+});
+
+document.getElementById('moveRight').addEventListener('click', () => {
+    offsetX += moveAmount;
+    drawFrame();
+});
+canvas.style.cursor = 'grab';
+document.getElementById('resetButton').addEventListener('click', () => {
+    zoom = 1;
+    offsetX = 0;
+    offsetY = 0;
+
+    document.getElementById('zoomSlider').value = 1;
+
+    drawFrame();
+});		
+drawFrame();
+	</script>
+</body>
+</html>
